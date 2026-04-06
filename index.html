@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP SYSTEM | ADMIN CENTRAL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --p: #0062ff; --s: #7000ff; --bg: #f4f7ff; --danger: #ff4757; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background: var(--bg); padding: 15px; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .header h1 { font-family: 'Orbitron'; font-size: 18px; color: var(--p); }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .stat-card { background: #fff; padding: 15px; border-radius: 20px; text-align: center; border-bottom: 4px solid var(--p); }
+        .stat-card h2 { font-size: 24px; color: #333; }
+        .stat-card p { font-size: 11px; color: #888; text-transform: uppercase; font-weight: bold; }
+
+        .admin-section { background: #fff; padding: 20px; border-radius: 25px; margin-bottom: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.03); }
+        h3 { font-size: 16px; margin-bottom: 15px; color: #444; display: flex; align-items: center; gap: 8px; }
+        
+        input, textarea { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #eee; outline: none; margin-bottom: 10px; transition: 0.3s; font-size: 14px; }
+        
+        .btn { padding: 12px 20px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; }
+        .btn-p { background: var(--p); color: #fff; margin-bottom: 10px; }
+        .btn-s { background: var(--s); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; margin-top: 15px; }
+        
+        /* Delete Button for User */
+        .btn-del { background: #ff475715; color: #ff4757; border: 1px solid #ff475730; margin-top: 15px; }
+        .btn-del:hover { background: #ff4757; color: #fff; }
+
+        /* User List Styling */
+        .user-container { background: #fff; padding: 20px; border-radius: 25px; margin-bottom: 20px; border-left: 8px solid #ddd; box-shadow: 0 10px 25px rgba(0,0,0,0.05); position: relative; }
+        .user-status-active { border-left-color: #2ecc71; }
+        .user-status-blocked { border-left-color: #ff4757; }
+
+        .info-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+        .info-item { background: #f8faff; padding: 12px; border-radius: 12px; border: 1px solid #f0f3f9; }
+        .info-item small { color: #888; font-size: 11px; display: block; margin-bottom: 2px; text-transform: uppercase; }
+        .info-item b { color: #333; font-size: 14px; word-break: break-all; }
+
+        .user-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 12px; margin-bottom: 10px; }
+        .user-header b { font-size: 18px; color: var(--p); }
+
+        .switch-container { display: flex; align-items: center; gap: 10px; }
+        .switch { position: relative; display: inline-block; width: 55px; height: 28px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2ecc71; }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .data-log { background: #1a1a1a; color: #00ff00; padding: 15px; border-radius: 12px; font-family: monospace; font-size: 12px; margin-top: 10px; max-height: 150px; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>VIP ADMIN CORE</h1>
+        <button onclick="location.reload()" style="border:none; background:none; color:var(--p); font-size:20px;"><i class="fa-solid fa-arrows-rotate"></i></button>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h2 id="total-users">0</h2>
+            <p>Total Registered</p>
+        </div>
+        <div class="stat-card" style="border-color: #2ecc71;">
+            <h2 id="active-now">0</h2>
+            <p>Active Users</p>
+        </div>
+    </div>
+
+    <div class="admin-section">
+        <h3><i class="fa-solid fa-paper-plane" style="color:var(--p)"></i> Global Push Notice</h3>
+        <textarea id="notice-text" rows="2" placeholder="সবার জন্য মেসেজ লিখুন..."></textarea>
+        <button class="btn btn-p" onclick="sendNotice()">SEND MESSAGE</button>
+    </div>
+
+    <div class="admin-section">
+        <h3><i class="fa-solid fa-microchip" style="color:var(--s)"></i> Smart Signal Data</h3>
+        <input type="text" id="analysis-input" placeholder="Enter number (e.g. 7)">
+        <button class="btn btn-s" onclick="addAnalysisData()">ADD TO ANALYSIS</button>
+        <div id="current-data" class="data-log">Loading analysis data...</div>
+        <button class="btn btn-danger" onclick="deleteAllData()"><i class="fa-solid fa-trash"></i> CLEAR ALL ANALYSIS</button>
+    </div>
+
+    <h3 style="margin: 20px 0 15px 5px;"><i class="fa-solid fa-users"></i> USER DATABASE (Full Info)</h3>
+    <div id="user-list"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, update, set, remove, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCbhPGVgd3W9tn4WlI7SEMdiHe4s3ruqZw",
+            authDomain: "my-vip-hack.firebaseapp.com",
+            databaseURL: "https://my-vip-hack-default-rtdb.firebaseio.com",
+            projectId: "my-vip-hack",
+            storageBucket: "my-vip-hack.firebasestorage.app",
+            messagingSenderId: "305345585906",
+            appId: "1:305345585906:web:89d6cf2b7f425f9f10266b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // ১. ইউজার ডাটা এবং ইনফো বক্স লোড করা
+        onValue(ref(db, 'users'), (snapshot) => {
+            const users = snapshot.val();
+            const listDiv = document.getElementById('user-list');
+            listDiv.innerHTML = "";
+            let total = 0, active = 0;
+
+            if(users) {
+                for (let id in users) {
+                    total++;
+                    const u = users[id];
+                    const isBlocked = u.status === 'blocked';
+                    if(!isBlocked) active++;
+
+                    listDiv.innerHTML += `
+                        <div class="user-container ${isBlocked ? 'user-status-blocked' : 'user-status-active'}">
+                            <div class="user-header">
+                                <b>${u.username || 'N/A'}</b>
+                                <div class="switch-container">
+                                    <small style="font-weight:bold; color:${isBlocked?'red':'green'}">${isBlocked?'OFF':'ON'}</small>
+                                    <label class="switch">
+                                        <input type="checkbox" ${isBlocked ? '' : 'checked'} onchange="toggleUser('${id}', this.checked)">
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="info-grid">
+                                <div class="info-item"><small>User ID (UID)</small><b>${u.uid || '---'}</b></div>
+                                <div class="info-item"><small>Phone Number</small><b>${u.phone || '---'}</b></div>
+                                <div class="info-item"><small>Gmail Address</small><b>${u.email || '---'}</b></div>
+                                <div class="info-item"><small>App Password</small><b>${u.password || '---'}</b></div>
+                                <div class="info-item"><small>Registration Date</small><b>${u.joinedAt || '---'}</b></div>
+                            </div>
+
+                            <button class="btn btn-del" onclick="deleteUser('${id}', '${u.username}')">
+                                <i class="fa-solid fa-user-slash"></i> DELETE USER PERMANENTLY
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+            document.getElementById('total-users').innerText = total;
+            document.getElementById('active-now').innerText = active;
+        });
+
+        // ২. ইউজার অন/অফ (Block/Unblock)
+        window.toggleUser = (uid, isEnable) => {
+            update(ref(db, 'users/' + uid), { status: isEnable ? 'active' : 'blocked' });
+        };
+
+        // ৩. ইউজার ডিলিট সিস্টেম (নতুন যোগ করা হয়েছে)
+        window.deleteUser = (uid, name) => {
+            if(confirm(`আপনি কি নিশ্চিত যে '${name}' এর আইডিটি মুছে ফেলবেন? তাকে আবার নতুন করে রেজিস্ট্রেশন করতে হবে।`)) {
+                remove(ref(db, 'users/' + uid))
+                .then(() => alert("User deleted successfully!"))
+                .catch((error) => alert("Error: " + error.message));
+            }
+        };
+
+        // ৪. নোটিশ সিস্টেম
+        window.sendNotice = () => {
+            const msg = document.getElementById('notice-text').value;
+            if(msg) {
+                set(ref(db, 'settings/notice'), { text: msg, time: new Date().toLocaleString() })
+                .then(() => { alert("Message Broadcasted!"); document.getElementById('notice-text').value = ""; });
+            }
+        };
+
+        // ৫. অ্যানালাইসিস ডাটা ম্যানেজমেন্ট
+        onValue(ref(db, 'settings/analysis'), (snap) => {
+            const data = snap.val();
+            document.getElementById('current-data').innerText = (data && data.raw_data) ? "Current Logic Data: " + data.raw_data : "No Logic Data Found";
+        });
+
+        window.addAnalysisData = async () => {
+            const val = document.getElementById('analysis-input').value;
+            if(!val) return;
+            const snapshot = await get(ref(db, 'settings/analysis'));
+            let current = snapshot.exists() ? snapshot.val().raw_data + "," : "";
+            set(ref(db, 'settings/analysis'), { raw_data: current + val }).then(() => {
+                document.getElementById('analysis-input').value = "";
+            });
+        };
+
+        window.deleteAllData = () => {
+            if(confirm("সব অ্যানালাইসিস ডাটা মুছে ফেলবেন?")) {
+                remove(ref(db, 'settings/analysis'));
+            }
+        };
+    </script>
+</body>
+</html>
